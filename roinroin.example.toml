@@ -44,6 +44,9 @@ all_posts = false
 bigorno = true
 replies = true
 only_unfocused = true
+# Urgence critique pour les bigornos et réponses : visible même en mode
+# Ne pas déranger, et demande d'attention de la fenêtre.
+critical = false
 
 # Boards lus et écrits directement, sans gb2c. Les boards prédéfinis
 # (dlfp, euromussels, gabuzomeu, moules, devnewton, ototu, reveildutroll,

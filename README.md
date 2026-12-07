@@ -122,7 +122,9 @@ et reprend les fonctions des clients existants `gb3tui`, `gb3-android` et
   bigorno, réponses à mes posts, ou tous les nouveaux posts ;
 - notification seulement quand la fenêtre n'est pas au premier plan (option,
   les bigornos sont toujours notifiés) ;
-- demande d'attention de la fenêtre pour les bigornos/réponses ;
+- urgence normale par défaut, pour respecter le mode **Ne pas déranger** ; une
+  option d'urgence critique rend les bigornos/réponses visibles malgré ce mode
+  et déclenche la demande d'attention de la fenêtre ;
 - fichier `.desktop`, icône hicolor et `make install` ;
 - thème sombre (palette gc2/gb3), clair ou détection système ;
 - aucune WebView, aucun JavaScript : toute l'interface est native iced ;
@@ -230,7 +232,7 @@ Les champs importants :
 | `hungry` | la bàk filtre aussi les réponses aux posts filtrés (`true` par défaut) |
 | `plop_list` | auteurs dont le message est remplacé par un plop |
 | `totoz_server` | serveur totoz (`https://nsfw.totoz.eu` par défaut) |
-| `notifications` | activation, bigorno, réponses, tous les posts, focus |
+| `notifications` | activation, bigorno, réponses, tous les posts, focus, urgence critique |
 | `history_limit` | nombre de posts conservés par tribune (2000 par défaut) |
 | `hourly_bell` | notification à chaque heure pile |
 | `theme` | `dark`, `light` ou `system` |

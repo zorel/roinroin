@@ -48,7 +48,7 @@ impl App {
                 .parsed_display(&key)
                 .map(|parsed| parsed.plain_text())
                 .unwrap_or_else(|| post.message.clone());
-            let critical = is_bigorno || is_reply;
+            let critical = notification_critical(&notifications, is_bigorno, is_reply);
             tasks.push(Task::perform(
                 async move { notify::send(&summary, &body, critical) },
                 |_| Message::Noop,

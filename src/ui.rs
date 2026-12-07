@@ -1473,6 +1473,13 @@ fn settings_view(app: &App) -> Element<'_, Message> {
                 .size(16),
         ]
         .spacing(14),
+        row![
+            checkbox(draft.notifications.critical)
+                .label("Urgence critique : visible même en mode Ne pas déranger")
+                .on_toggle(|value| Message::Settings(SettingsMessage::NotifyCritical(value)))
+                .size(16),
+        ]
+        .spacing(14),
     ]
     .spacing(6);
 

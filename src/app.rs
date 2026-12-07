@@ -304,6 +304,7 @@ pub enum SettingsMessage {
     NotifyBigorno(bool),
     NotifyReplies(bool),
     NotifyOnlyUnfocused(bool),
+    NotifyCritical(bool),
     ToggleBoard(String),
     ToggleTribune(String),
     ServerUrlInput(String),
@@ -1554,6 +1555,16 @@ fn notification_allowed(
         || (notifications.replies && is_reply)
 }
 
+/// Bigornos and replies are the only posts worthy of critical urgency, and
+/// only when the user opted into bypassing Do Not Disturb.
+fn notification_critical(
+    notifications: &NotifyConfig,
+    is_bigorno: bool,
+    is_reply: bool,
+) -> bool {
+    notifications.critical && (is_bigorno || is_reply)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1581,6 +1592,22 @@ mod tests {
         assert!(notification_allowed(&notifications, true, true, false));
         assert!(!notification_allowed(&notifications, true, false, true));
         assert!(notification_allowed(&notifications, false, false, true));
+    }
+
+    #[test]
+    fn critical_urgency_is_opt_in() {
+        let notifications = NotifyConfig::default();
+        assert!(!notifications.critical);
+        assert!(!notification_critical(&notifications, true, false));
+        assert!(!notification_critical(&notifications, false, true));
+        assert!(!notification_critical(&notifications, false, false));
+        let notifications = NotifyConfig {
+            critical: true,
+            ..NotifyConfig::default()
+        };
+        assert!(notification_critical(&notifications, true, false));
+        assert!(notification_critical(&notifications, false, true));
+        assert!(!notification_critical(&notifications, false, false));
     }
 
     #[test]

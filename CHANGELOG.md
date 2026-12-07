@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [0.6.0] - 2026-12-07
+
+### Modifications
+
+- les notifications de bigorno et de réponses utilisent l'urgence normale par
+  défaut : elles respectent désormais le mode **Ne pas déranger** du bureau.
+  L'option `notifications.critical` (`true`) rétablit l'urgence critique, les
+  popups visibles malgré Ne pas déranger et la demande d'attention de la
+  fenêtre.
+
+### Corrections
+
+- un post dont le texte empile des marques combinantes (« zalgo ») ne déborde
+  plus de sa ligne et ne recouvre plus la tribune : le rendu du texte riche est
+  borné au paragraphe.
+
 ## [0.5.0] - 2026-11-17
 
 ### Ajouts

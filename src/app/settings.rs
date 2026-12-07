@@ -20,6 +20,7 @@ impl App {
             SettingsMessage::NotifyOnlyUnfocused(value) => {
                 self.settings.notifications.only_unfocused = value
             }
+            SettingsMessage::NotifyCritical(value) => self.settings.notifications.critical = value,
             SettingsMessage::ToggleBoard(name) => {
                 if !self.settings.selected_boards.remove(&name) {
                     self.settings.selected_boards.insert(name);

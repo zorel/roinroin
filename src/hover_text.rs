@@ -571,106 +571,115 @@ impl Widget<Message, Theme, Renderer> for HoverRich<'_> {
             color: Some(defaults.text_color),
         };
 
-        for (index, span) in self.spans.iter().enumerate() {
-            if span.highlight.is_some() || span.underline || span.strikethrough {
-                let translation = layout.position() - Point::ORIGIN;
-                let regions = state.paragraph.span_bounds(index);
+        // A run of combining marks (e.g. a "zalgo" post) makes cosmic-text
+        // stack glyphs far above and below the line box. Clip to the
+        // paragraph bounds so one pathological post cannot paint over the
+        // whole timeline.
+        renderer.with_layer(layout.bounds(), |renderer| {
+            for (index, span) in self.spans.iter().enumerate() {
+                if span.highlight.is_some() || span.underline || span.strikethrough {
+                    let translation = layout.position() - Point::ORIGIN;
+                    let regions = state.paragraph.span_bounds(index);
 
-                if let Some(highlight) = span.highlight {
-                    for bounds in &regions {
-                        let bounds = Rectangle::new(
-                            bounds.position() - Vector::new(span.padding.left, span.padding.top),
-                            bounds.size() + Size::new(span.padding.x(), span.padding.y()),
-                        );
-
-                        renderer.fill_quad(
-                            renderer::Quad {
-                                bounds: bounds + translation,
-                                border: highlight.border,
-                                ..Default::default()
-                            },
-                            highlight.background,
-                        );
-                    }
-                }
-
-                if span.underline || span.strikethrough {
-                    let size = span.size.or(self.size).unwrap_or(renderer.default_size());
-
-                    let line_height = span
-                        .line_height
-                        .unwrap_or(self.line_height)
-                        .to_absolute(size);
-
-                    let color = span.color.or(style.color).unwrap_or(defaults.text_color);
-
-                    let baseline =
-                        translation + Vector::new(0.0, size.0 + (line_height.0 - size.0) / 2.0);
-
-                    if span.underline {
+                    if let Some(highlight) = span.highlight {
                         for bounds in &regions {
+                            let bounds = Rectangle::new(
+                                bounds.position()
+                                    - Vector::new(span.padding.left, span.padding.top),
+                                bounds.size() + Size::new(span.padding.x(), span.padding.y()),
+                            );
+
                             renderer.fill_quad(
                                 renderer::Quad {
-                                    bounds: Rectangle::new(
-                                        bounds.position() + baseline
-                                            - Vector::new(0.0, size.0 * 0.08),
-                                        Size::new(bounds.width, 1.0),
-                                    ),
+                                    bounds: bounds + translation,
+                                    border: highlight.border,
                                     ..Default::default()
                                 },
-                                color,
+                                highlight.background,
                             );
                         }
                     }
 
-                    if span.strikethrough {
-                        for bounds in &regions {
-                            renderer.fill_quad(
-                                renderer::Quad {
-                                    bounds: Rectangle::new(
-                                        bounds.position() + baseline
-                                            - Vector::new(0.0, size.0 / 2.0),
-                                        Size::new(bounds.width, 1.0),
-                                    ),
-                                    ..Default::default()
-                                },
-                                color,
-                            );
+                    if span.underline || span.strikethrough {
+                        let size = span.size.or(self.size).unwrap_or(renderer.default_size());
+
+                        let line_height = span
+                            .line_height
+                            .unwrap_or(self.line_height)
+                            .to_absolute(size);
+
+                        let color = span.color.or(style.color).unwrap_or(defaults.text_color);
+
+                        let baseline =
+                            translation + Vector::new(0.0, size.0 + (line_height.0 - size.0) / 2.0);
+
+                        if span.underline {
+                            for bounds in &regions {
+                                renderer.fill_quad(
+                                    renderer::Quad {
+                                        bounds: Rectangle::new(
+                                            bounds.position() + baseline
+                                                - Vector::new(0.0, size.0 * 0.08),
+                                            Size::new(bounds.width, 1.0),
+                                        ),
+                                        ..Default::default()
+                                    },
+                                    color,
+                                );
+                            }
+                        }
+
+                        if span.strikethrough {
+                            for bounds in &regions {
+                                renderer.fill_quad(
+                                    renderer::Quad {
+                                        bounds: Rectangle::new(
+                                            bounds.position() + baseline
+                                                - Vector::new(0.0, size.0 / 2.0),
+                                            Size::new(bounds.width, 1.0),
+                                        ),
+                                        ..Default::default()
+                                    },
+                                    color,
+                                );
+                            }
                         }
                     }
                 }
             }
-        }
 
-        if let Some((start, end)) = self.local_selection(state, renderer, layout.bounds().size()) {
-            let layout_state = self.selection_layout(state, renderer, layout.bounds().size());
-            let translation = layout.position();
-            let mut selection = theme.palette().primary;
-            selection.a = if theme.extended_palette().is_dark {
-                0.38
-            } else {
-                0.25
-            };
+            if let Some((start, end)) =
+                self.local_selection(state, renderer, layout.bounds().size())
+            {
+                let layout_state = self.selection_layout(state, renderer, layout.bounds().size());
+                let translation = layout.position();
+                let mut selection = theme.palette().primary;
+                selection.a = if theme.extended_palette().is_dark {
+                    0.38
+                } else {
+                    0.25
+                };
 
-            for bounds in selection_quads(layout_state, translation, start, end) {
-                renderer.fill_quad(
-                    renderer::Quad {
-                        bounds,
-                        ..Default::default()
-                    },
-                    selection,
-                );
+                for bounds in selection_quads(layout_state, translation, start, end) {
+                    renderer.fill_quad(
+                        renderer::Quad {
+                            bounds,
+                            ..Default::default()
+                        },
+                        selection,
+                    );
+                }
             }
-        }
 
-        iced::widget::text::draw(
-            renderer,
-            defaults,
-            layout.bounds(),
-            &state.paragraph,
-            style,
-            viewport,
-        );
+            iced::widget::text::draw(
+                renderer,
+                defaults,
+                layout.bounds(),
+                &state.paragraph,
+                style,
+                viewport,
+            );
+        });
     }
 
     fn update(

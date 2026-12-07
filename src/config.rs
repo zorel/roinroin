@@ -275,6 +275,9 @@ pub struct NotifyConfig {
     pub bigorno: bool,
     pub replies: bool,
     pub only_unfocused: bool,
+    /// Mark bigorno and reply notifications as critical, so the desktop shows
+    /// them even in Do Not Disturb mode. Off by default to respect DND.
+    pub critical: bool,
 }
 
 impl Default for NotifyConfig {
@@ -285,6 +288,7 @@ impl Default for NotifyConfig {
             bigorno: true,
             replies: true,
             only_unfocused: true,
+            critical: false,
         }
     }
 }
@@ -719,6 +723,12 @@ mod tests {
             roundtrip.linuxfr_direct_credentials(),
             Some(("id", "secret"))
         );
+    }
+
+    #[test]
+    fn older_configs_respect_do_not_disturb() {
+        let config: Config = toml::from_str("[notifications]\nenabled = true\n").unwrap();
+        assert!(!config.notifications.critical);
     }
 
     #[test]
